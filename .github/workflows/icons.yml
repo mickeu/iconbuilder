@@ -21,6 +21,8 @@ jobs:
           mkdir -p out
           xcrun actool src/icons/SGAppIcons.xcassets --compile out \
             --platform iphoneos --minimum-deployment-target 16.0 \
+            --target-device iphone --target-device ipad \
+            --app-icon SGGreenify --include-all-app-icons \
             --output-partial-info-plist out/partial.plist
           ls -la out
           xcrun assetutil --info out/Assets.car | head -60
