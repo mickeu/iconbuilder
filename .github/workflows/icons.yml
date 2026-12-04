@@ -1,0 +1,32 @@
+name: Icon catalog build
+# Compiles the icon asset catalog into an Assets.car on a macOS runner: actool has no Linux build, and
+# the catalog has to hold appearance variants (any / dark) for the system to swap desktop icons.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mickeu/spotify-plugin-build
+          ref: phase4
+          token: ${{ secrets.SRC_TOKEN }}
+          path: src
+
+      - name: actool
+        run: |
+          mkdir -p out
+          xcrun actool src/icons/SGAppIcons.xcassets --compile out \
+            --platform iphoneos --minimum-deployment-target 16.0 \
+            --output-partial-info-plist out/partial.plist
+          ls -la out
+          xcrun assetutil --info out/Assets.car | head -60
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icons
+          path: out/
+          if-no-files-found: error
