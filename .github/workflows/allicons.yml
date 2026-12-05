@@ -1,6 +1,6 @@
 name: All icons catalog
-# Compiles every alternate icon plus the primary icon into one car, each with any + dark appearance,
-# which is what lets the system swap icons on a style change with no app running.
+# Builds the asset catalog from the icon artwork in icons/src, compiles it on macOS, and reports how
+# many renditions (and which appearances) each icon set ended up with.
 on:
   workflow_dispatch:
 
@@ -16,6 +16,14 @@ jobs:
           token: ${{ secrets.SRC_TOKEN }}
           path: src
 
+      - name: catalog
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 src/scripts/make-icon-catalog.py src/icons/src src/icons/SGAppIcons.xcassets
+          python3 src/scripts/make-appicon-catalog.py \
+            src/icons/src/AppIcon60x60-light@3x.png src/icons/src/AppIcon60x60@3x.png \
+            src/icons/SGPrimary.xcassets
+
       - name: actool
         run: |
           mkdir -p out
@@ -25,7 +33,7 @@ jobs:
             --app-icon SGPrimary --include-all-app-icons \
             --output-partial-info-plist out/partial.plist
           ls -la out
-          xcrun assetutil --info out/Assets.car | grep -c '"Name"' || true
+          python3 src/scripts/icon-info.py out/Assets.car
 
       - uses: actions/upload-artifact@v4
         with:
