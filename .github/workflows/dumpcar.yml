@@ -1,6 +1,7 @@
 name: Dump car names
 on:
   workflow_dispatch:
+
 jobs:
   dump:
     runs-on: macos-latest
@@ -13,18 +14,6 @@ jobs:
           path: src
       - name: dump
         run: |
-          xcrun assetutil --info src/icons/ref/turrit.car > /tmp/info.json
-          python3 - <<'PY'
-import json
-info=json.load(open('/tmp/info.json'))
-print('entries', len(info))
-names={}
-for e in info:
-    n=e.get('Name')
-    if n: names.setdefault(n, []).append(e)
-hits=[n for n in names if any(k in n for k in ('Icon','Filled','Default','AppIcon','Turrit'))]
-print('candidate names', len(hits))
-for n in sorted(hits)[:80]:
-    apps=sorted({str(e.get('Appearance')) for e in names[n] if e.get('Appearance')})
-    print(f'  {n}: {len(names[n])} renditions appearances={apps}')
-PY
+          mkdir -p out
+          xcrun assetutil --info src/icons/ref/turrit.car > out/info.json
+          python3 src/scripts/dump-car.py src/icons/ref/turrit.car
