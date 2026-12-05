@@ -1,0 +1,34 @@
+name: App icon catalog
+# Compiles the primary icon set (any + dark appearance) into a car. actool has no Linux build, and
+# appearance variants are the only way the system swaps the desktop icon with no app running.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mickeu/spotify-plugin-build
+          ref: phase4
+          token: ${{ secrets.SRC_TOKEN }}
+          path: src
+
+      - name: actool
+        run: |
+          mkdir -p out
+          xcrun actool src/icons/SGPrimary.xcassets --compile out \
+            --platform iphoneos --minimum-deployment-target 16.0 \
+            --target-device iphone --target-device ipad \
+            --app-icon SGPrimary --include-all-app-icons \
+            --output-partial-info-plist out/partial.plist
+          ls -la out
+          xcrun assetutil --info out/Assets.car | head -40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appicon
+          path: out/
+          if-no-files-found: error
